@@ -5,3 +5,8 @@ Press CTRL+C to quit
  * Debugger is active!
  * Debugger PIN: 550-519-715
 127.0.0.1 - - [26/Dec/2026 13:05:25] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 13:05:40] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 13:05:40] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 13:06:09] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 13:06:10] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 13:06:10] "GET /api/certificate/Google HTTP/1.1" 500 -

@@ -1,0 +1,17 @@
+
+============================================================
+       PKI REALWORLD SECURITY DASHBOARD
+============================================================
+
+Certificate engine : ONLINE
+OpenSSL validation : ENABLED
+Certificates       : 8
+mTLS server        : 10.1.11.83:5443
+
+Dashboard:
+http://127.0.0.1:5000
+
+============================================================
+
+ * Serving Flask app 'app'
+ * Debug mode: on
