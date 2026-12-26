@@ -39,5 +39,6 @@
   </g>
   <path d="M580 575 H810" stroke="#34d399" stroke-width="6" stroke-dasharray="12 10" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <text x="615" y="555" fill="#6ee7b7" font-family="Arial, sans-serif" font-size="17" font-weight="700">MUTUAL TLS HANDSHAKE</text>
-  <text x="620" y="704" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="16">Both certificates are presented, validated against the trusted CA and accepted only after two-way authentication.</text>
+  <text x="70" y="690" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="15">Both certificates are presented and validated against the trusted CA.</text>
+  <text x="70" y="716" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="15">The connection is accepted only after both identities authenticate successfully.</text>
 </svg>
