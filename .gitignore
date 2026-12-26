@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+*.srl
+*.csr
+uploads/
+screenshots/*.tmp

@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>PKI RealWorld | Certificate Security</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        :root {
+
+            --bg: #f4f7fb;
+
+            --sidebar: #0b1220;
+            --sidebar-light: #151f32;
+
+            --card: #ffffff;
+
+            --border: #e5eaf1;
+
+            --text: #172033;
+
+            --muted: #6b7485;
+
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+
+            --success: #16a34a;
+            --success-bg: #ecfdf3;
+
+            --warning: #d97706;
+            --warning-bg: #fff7ed;
+
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+
+            --purple: #7c3aed;
+        }
+
+
+        body {
+
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: var(--bg);
+
+            color: var(--text);
+
+            min-height: 100vh;
+        }
+
+
+        /* =====================================================
+           APPLICATION
+        ===================================================== */
+
+        .app {
+
+            display: flex;
+
+            min-height: 100vh;
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .sidebar {
+
+            width: 250px;
+
+            background: var(--sidebar);
+
+            color: white;
+
+            padding: 24px 16px;
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+            bottom: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            z-index: 10;
+        }
+
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            padding:
+                8px 10px 28px;
+        }
+
+
+        .brand-icon {
+
+            width: 40px;
+            height: 40px;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 20px;
+
+            box-shadow:
+                0 8px 25px
+                rgba(37, 99, 235, 0.3);
+        }
+
+
+        .brand-name {
+
+            font-size: 17px;
+
+            font-weight: 700;
+        }
+
+
+        .brand-subtitle {
+
+            font-size: 10px;
+
+            color: #8e9aae;
+
+            margin-top: 3px;
+
+            letter-spacing: 0.5px;
+        }
+
+
+        .nav-title {
+
+            color: #6f7b8f;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.2px;
+
+            padding:
+                0 12px 9px;
+
+            text-transform: uppercase;
+        }
+
+
+        .nav-item {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding:
+                11px 12px;
+
+            border-radius: 8px;
+
+            color: #aeb8c8;
+
+            font-size: 13px;
+
+            margin-bottom: 4px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        .nav-item:hover,
+        .nav-item.active {
+
+            background:
+                var(--sidebar-light);
+
+            color: white;
+        }
+
+
+        .nav-item.active {
+
+            border-left:
+                3px solid #3b82f6;
+
+            padding-left: 9px;
+        }
+
+
+        .nav-icon {
+
+            width: 18px;
+
+            text-align: center;
+        }
+
+
+        .sidebar-bottom {
+
+            margin-top: auto;
+
+            background: #111a2b;
+
+            border:
+                1px solid #1f2b40;
+
+            border-radius: 10px;
+
+            padding: 14px;
+        }
+
+
+        .system-status {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            font-size: 12px;
+
+            font-weight: 600;
+        }
+
+
+        .status-dot {
+
+            width: 8px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 8px #22c55e;
+        }
+
+
+        .system-text {
+
+            color: #7f8da3;
+
+            font-size: 10px;
+
+            margin-top: 7px;
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+
+            margin-left: 250px;
+
+            width:
+                calc(100% - 250px);
+
+            padding:
+                26px 32px 50px;
+        }
+
+
+        .topbar {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            margin-bottom: 26px;
+        }
+
+
+        .page-title {
+
+            font-size: 25px;
+
+            font-weight: 750;
+
+            letter-spacing: -0.5px;
+        }
+
+
+        .page-description {
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+            margin-top: 5px;
+        }
+
+
+        .topbar-right {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+
+        .security-badge {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            padding:
+                8px 12px;
+
+            background:
+                var(--success-bg);
+
+            color:
+                var(--success);
+
+            border:
+                1px solid #bbf7d0;
+
+            border-radius: 8px;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+
+        /* =====================================================
+           STAT CARDS
+        ===================================================== */
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 16px;
+
+            margin-bottom: 22px;
+        }
+
+
+        .stat-card {
+
+            background:
+                var(--card);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(15, 23, 42, 0.03);
+        }
+
+
+        .stat-top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+        }
+
+
+        .stat-label {
+
+            color: var(--muted);
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+
+        .stat-icon {
+
+            width: 32px;
+            height: 32px;
+
+            border-radius: 8px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 15px;
+        }
+
+
+        .blue-icon {
+
+            background:
+                var(--primary-light);
+
+            color:
+                var(--primary);
+        }
+
+
+        .green-icon {
+
+            background:
+                var(--success-bg);
+
+            color:
+                var(--success);
+        }
+
+
+        .orange-icon {
+
+            background:
+                var(--warning-bg);
+
+            color:
+                var(--warning);
+        }
+
+
+        .purple-icon {
+
+            background: #f5f3ff;
+
+            color:
+                var(--purple);
+        }
+
+
+        .stat-value {
+
+            font-size: 27px;
+
+            font-weight: 750;
+
+            margin-top: 12px;
+        }
+
+
+        .stat-caption {
+
+            color: #8993a4;
+
+            font-size: 10px;
+
+            margin-top: 3px;
+        }
+
+
+        /* =====================================================
+           WORKSPACE
+        ===================================================== */
+
+        .workspace {
+
+            display: grid;
+
+            grid-template-columns:
+                270px 1fr;
+
+            gap: 18px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .panel {
+
+            background:
+                var(--card);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(15, 23, 42, 0.03);
+        }
+
+
+        .panel-header {
+
+            padding:
+                17px 18px;
+
+            border-bottom:
+                1px solid var(--border);
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+        }
+
+
+        .panel-title {
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+
+        .panel-subtitle {
+
+            font-size: 10px;
+
+            color: var(--muted);
+
+            margin-top: 3px;
+        }
+
+
+        /* =====================================================
+           CERTIFICATE LIBRARY
+        ===================================================== */
+
+        .certificate-list {
+
+            padding: 10px;
+        }
+
+
+        .group-title {
+
+            font-size: 9px;
+
+            color: #9aa3b2;
+
+            font-weight: 750;
+
+            letter-spacing: 1px;
+
+            padding:
+                10px 9px 6px;
+
+            text-transform: uppercase;
+        }
+
+
+        .cert-item {
+
+            padding: 10px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            margin-bottom: 2px;
+
+            transition: 0.2s;
+        }
+
+
+        .cert-item:hover {
+
+            background: #f7f9fc;
+        }
+
+
+        .cert-item.selected {
+
+            background:
+                var(--primary-light);
+
+            border:
+                1px solid #bfdbfe;
+        }
+
+
+        .cert-symbol {
+
+            width: 29px;
+            height: 29px;
+
+            border-radius: 7px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 12px;
+
+            background: #f1f5f9;
+
+            color: #64748b;
+        }
+
+
+        .cert-name {
+
+            font-size: 11px;
+
+            font-weight: 650;
+        }
+
+
+        .cert-type {
+
+            font-size: 9px;
+
+            color: var(--muted);
+
+            margin-top: 2px;
+        }
+
+
+        /* =====================================================
+           ANALYSIS
+        ===================================================== */
+
+        .analysis {
+
+            min-height: 560px;
+        }
+
+
+        .analysis-header {
+
+            padding:
+                18px 20px;
+
+            border-bottom:
+                1px solid var(--border);
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+        }
+
+
+        .selected-cert {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+
+        .large-cert-icon {
+
+            width: 42px;
+            height: 42px;
+
+            border-radius: 10px;
+
+            background:
+                var(--primary-light);
+
+            color:
+                var(--primary);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 19px;
+        }
+
+
+        .selected-name {
+
+            font-size: 15px;
+
+            font-weight: 750;
+        }
+
+
+        .selected-path {
+
+            font-size: 10px;
+
+            color: var(--muted);
+
+            margin-top: 3px;
+        }
+
+
+        .analyze-status {
+
+            padding:
+                7px 11px;
+
+            border-radius: 7px;
+
+            font-size: 10px;
+
+            font-weight: 750;
+        }
+
+
+        .status-neutral {
+
+            background: #f1f5f9;
+
+            color: #64748b;
+        }
+
+
+        .status-success {
+
+            background:
+                var(--success-bg);
+
+            color:
+                var(--success);
+        }
+
+
+        .status-danger {
+
+            background:
+                var(--danger-bg);
+
+            color:
+                var(--danger);
+        }
+
+
+        .analysis-body {
+
+            padding: 20px;
+        }
+
+
+        .section-heading {
+
+            font-size: 11px;
+
+            font-weight: 750;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.8px;
+
+            color: #7b8494;
+
+            margin-bottom: 12px;
+        }
+
+
+        .field-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 9px;
+
+            overflow: hidden;
+
+            margin-bottom: 20px;
+        }
+
+
+        .field {
+
+            padding:
+                12px 14px;
+
+            border-bottom:
+                1px solid var(--border);
+        }
+
+
+        .field:nth-child(odd) {
+
+            border-right:
+                1px solid var(--border);
+        }
+
+
+        .field-label {
+
+            color: #8993a4;
+
+            font-size: 9px;
+
+            font-weight: 650;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.4px;
+        }
+
+
+        .field-value {
+
+            color: var(--text);
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            margin-top: 5px;
+
+            word-break: break-word;
+        }
+
+
+        /* =====================================================
+           TRUST CHAIN
+        ===================================================== */
+
+        .trust-chain {
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 9px;
+
+            padding: 18px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .chain {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 0;
+
+            margin-top: 15px;
+        }
+
+
+        .chain-node {
+
+            text-align: center;
+
+            min-width: 110px;
+        }
+
+
+        .chain-icon {
+
+            width: 42px;
+            height: 42px;
+
+            margin: auto;
+
+            border-radius: 50%;
+
+            background:
+                var(--success-bg);
+
+            color:
+                var(--success);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 17px;
+
+            border:
+                1px solid #bbf7d0;
+        }
+
+
+        .chain-name {
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            margin-top: 7px;
+        }
+
+
+        .chain-label {
+
+            font-size: 8px;
+
+            color: var(--muted);
+
+            margin-top: 2px;
+        }
+
+
+        .chain-line {
+
+            height: 2px;
+
+            width: 75px;
+
+            background: #bbf7d0;
+
+            position: relative;
+        }
+
+
+        .chain-line::after {
+
+            content: "›";
+
+            position: absolute;
+
+            right: -2px;
+
+            top: -9px;
+
+            color:
+                var(--success);
+
+            font-size: 18px;
+        }
+
+
+        /* =====================================================
+           DIAGNOSTICS
+        ===================================================== */
+
+        .diagnostics {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 10px;
+        }
+
+
+        .diagnostic {
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            background: #f8fafc;
+
+            border:
+                1px solid var(--border);
+        }
+
+
+        .diagnostic-icon {
+
+            font-size: 14px;
+        }
+
+
+        .diagnostic-title {
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            margin-top: 6px;
+        }
+
+
+        .diagnostic-text {
+
+            font-size: 9px;
+
+            color: var(--muted);
+
+            margin-top: 3px;
+
+            line-height: 1.4;
+        }
+
+
+        /* =====================================================
+           mTLS PANEL
+        ===================================================== */
+
+        .mtls-panel {
+
+            padding: 20px;
+
+            margin-top: 18px;
+        }
+
+
+        .mtls-header {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            margin-bottom: 18px;
+        }
+
+
+        .live-badge {
+
+            font-size: 9px;
+
+            font-weight: 750;
+
+            color: #64748b;
+
+            background: #f1f5f9;
+
+            padding:
+                6px 9px;
+
+            border-radius: 6px;
+
+            transition: 0.2s;
+        }
+
+
+        .mtls-flow {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 100px 1fr;
+
+            align-items: center;
+
+            gap: 20px;
+        }
+
+
+        .endpoint {
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 10px;
+
+            padding: 17px;
+
+            transition: 0.2s;
+        }
+
+
+        .endpoint-role {
+
+            color: var(--muted);
+
+            font-size: 9px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.7px;
+
+            font-weight: 700;
+        }
+
+
+        .endpoint-name {
+
+            font-size: 14px;
+
+            font-weight: 750;
+
+            margin-top: 6px;
+        }
+
+
+        .endpoint-address {
+
+            font-family: monospace;
+
+            font-size: 10px;
+
+            color: var(--muted);
+
+            margin-top: 4px;
+        }
+
+
+        .connection {
+
+            text-align: center;
+        }
+
+
+        .connection-icon {
+
+            width: 40px;
+            height: 40px;
+
+            margin: auto;
+
+            border-radius: 50%;
+
+            background: #f1f5f9;
+
+            color: #64748b;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 18px;
+
+            transition: 0.2s;
+        }
+
+
+        .connection-text {
+
+            font-size: 8px;
+
+            color: var(--muted);
+
+            margin-top: 7px;
+
+            font-weight: 650;
+
+            transition: 0.2s;
+        }
+
+
+        /* =====================================================
+           mTLS TEST BOX
+        ===================================================== */
+
+        .mtls-test-box {
+
+            margin-top: 18px;
+
+            padding: 16px;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 10px;
+
+            background: #f8fafc;
+        }
+
+
+        .mtls-test-top {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .mtls-test-title {
+
+            font-size: 11px;
+
+            font-weight: 750;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.7px;
+
+            color: #7b8494;
+        }
+
+
+        .mtls-message {
+
+            margin-top: 5px;
+
+            font-size: 11px;
+
+            color: var(--muted);
+        }
+
+
+        .mtls-button {
+
+            border: none;
+
+            background:
+                var(--primary);
+
+            color: white;
+
+            padding:
+                10px 16px;
+
+            border-radius: 8px;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        .mtls-button:hover {
+
+            opacity: 0.9;
+        }
+
+
+        .mtls-button:disabled {
+
+            opacity: 0.6;
+
+            cursor: not-allowed;
+        }
+
+
+        .mtls-result {
+
+            display: none;
+
+            margin-top: 15px;
+
+            padding: 14px;
+
+            background: white;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 8px;
+        }
+
+
+        .mtls-result-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 12px;
+        }
+
+
+        .mtls-result-message {
+
+            margin-top: 14px;
+
+            padding-top: 12px;
+
+            border-top:
+                1px solid var(--border);
+        }
+
+
+        /* =====================================================
+           CRYPTOGRAPHIC PROFILE
+        ===================================================== */
+
+        .crypto-panel {
+
+            margin-bottom: 18px;
+        }
+
+
+        .crypto-body {
+
+            padding: 18px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1050px) {
+
+            .sidebar {
+
+                width: 210px;
+            }
+
+            .main {
+
+                margin-left: 210px;
+
+                width:
+                    calc(100% - 210px);
+
+                padding: 20px;
+            }
+
+            .stats {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .workspace {
+
+                grid-template-columns:
+                    230px 1fr;
+            }
+        }
+
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+
+                display: none;
+            }
+
+            .main {
+
+                margin-left: 0;
+
+                width: 100%;
+            }
+
+            .workspace {
+
+                grid-template-columns: 1fr;
+            }
+
+            .field-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+            .field:nth-child(odd) {
+
+                border-right: none;
+            }
+
+            .diagnostics {
+
+                grid-template-columns: 1fr;
+            }
+
+            .mtls-flow {
+
+                grid-template-columns: 1fr;
+            }
+
+            .chain-line {
+
+                width: 35px;
+            }
+
+            .mtls-result-grid {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🔐
+            </div>
+
+            <div>
+
+                <div class="brand-name">
+                    PKI RealWorld
+                </div>
+
+                <div class="brand-subtitle">
+                    CERTIFICATE SECURITY PLATFORM
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="nav-title">
+            Security
+        </div>
+
+
+        <div class="nav-item active">
+
+            <span class="nav-icon">
+                ▦
+            </span>
+
+            Certificate Dashboard
+
+        </div>
+
+
+        <div class="nav-item">
+
+            <span class="nav-icon">
+                ◈
+            </span>
+
+            X.509 Analyzer
+
+        </div>
+
+
+        <div class="nav-item">
+
+            <span class="nav-icon">
+                ✓
+            </span>
+
+            Trust Validation
+
+        </div>
+
+
+        <div class="nav-item">
+
+            <span class="nav-icon">
+                ⇄
+            </span>
+
+            mTLS Monitor
+
+        </div>
+
+
+        <div
+            class="nav-title"
+            style="margin-top:24px;"
+        >
+            Resources
+        </div>
+
+
+        <div class="nav-item">
+
+            <span class="nav-icon">
+                ▤
+            </span>
+
+            Certificate Library
+
+        </div>
+
+
+        <div class="nav-item">
+
+            <span class="nav-icon">
+                ⚙
+            </span>
+
+            Validation Rules
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="system-status">
+
+                <span class="status-dot"></span>
+
+                Security Engine
+
+            </div>
+
+
+            <div class="system-text">
+
+                OpenSSL validation engine ready
+
+            </div>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <div class="topbar">
+
+
+            <div>
+
+                <div class="page-title">
+                    Certificate Security Dashboard
+                </div>
+
+
+                <div class="page-description">
+
+                    Analyze X.509 certificates, inspect trust
+                    relationships, and validate certificate security.
+
+                </div>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <div class="security-badge">
+
+                    <span>●</span>
+
+                    LOCAL ENGINE ONLINE
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <section class="stats">
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-label">
+                        CERTIFICATES
+                    </div>
+
+                    <div class="stat-icon blue-icon">
+                        ◈
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="stat-value"
+                    id="certificateCount"
+                >
+                    {{ certificates|length }}
+                </div>
+
+
+                <div class="stat-caption">
+
+                    Certificates available for analysis
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-label">
+                        TRUSTED
+                    </div>
+
+                    <div class="stat-icon green-icon">
+                        ✓
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="stat-value"
+                    id="trustedCount"
+                >
+                    —
+                </div>
+
+
+                <div class="stat-caption">
+
+                    Determined by validation engine
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-label">
+                        SECURITY ISSUES
+                    </div>
+
+                    <div class="stat-icon orange-icon">
+                        !
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="stat-value"
+                    id="issueCount"
+                >
+                    —
+                </div>
+
+
+                <div class="stat-caption">
+
+                    Expiry, trust and certificate checks
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-label">
+                        mTLS
+                    </div>
+
+                    <div
+                        class="stat-icon purple-icon"
+                        id="mtlsStatIcon"
+                    >
+                        ⇄
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="stat-value"
+                    id="mtlsStat"
+                >
+                    READY
+                </div>
+
+
+                <div
+                    class="stat-caption"
+                    id="mtlsStatCaption"
+                >
+                    Live server integration available
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             MAIN WORKSPACE
+        ================================================== -->
+
+        <section class="workspace">
+
+
+            <!-- CERTIFICATE LIBRARY -->
+
+            <div class="panel">
+
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Certificate Library
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Select a certificate to inspect
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="certificate-list">
+
+
+                    <div class="group-title">
+                        Public Certificates
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('Google')"
+                    >
+
+                        <div class="cert-symbol">
+                            G
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Google
+                            </div>
+
+                            <div class="cert-type">
+                                Public website
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('GitHub')"
+                    >
+
+                        <div class="cert-symbol">
+                            GH
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                GitHub
+                            </div>
+
+                            <div class="cert-type">
+                                Public website
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('Microsoft')"
+                    >
+
+                        <div class="cert-symbol">
+                            M
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Microsoft
+                            </div>
+
+                            <div class="cert-type">
+                                Public website
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="group-title">
+                        Controlled Tests
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('Dummy Valid')"
+                    >
+
+                        <div class="cert-symbol">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Dummy Valid
+                            </div>
+
+                            <div class="cert-type">
+                                CA signed
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('Dummy Self-Signed')"
+                    >
+
+                        <div class="cert-symbol">
+                            !
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Dummy Self-Signed
+                            </div>
+
+                            <div class="cert-type">
+                                Self signed
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="group-title">
+                        BadSSL Test Cases
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('BadSSL Expired')"
+                    >
+
+                        <div class="cert-symbol">
+                            !
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Expired
+                            </div>
+
+                            <div class="cert-type">
+                                BadSSL test
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('BadSSL Self-Signed')"
+                    >
+
+                        <div class="cert-symbol">
+                            !
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Self-Signed
+                            </div>
+
+                            <div class="cert-type">
+                                BadSSL test
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="cert-item"
+                        onclick="loadCertificate('BadSSL Wrong Host')"
+                    >
+
+                        <div class="cert-symbol">
+                            !
+                        </div>
+
+                        <div>
+
+                            <div class="cert-name">
+                                Wrong Host
+                            </div>
+
+                            <div class="cert-type">
+                                BadSSL test
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ANALYSIS PANEL
+            ================================================== -->
+
+            <div class="panel analysis">
+
+
+                <div class="analysis-header">
+
+
+                    <div class="selected-cert">
+
+
+                        <div class="large-cert-icon">
+                            🔐
+                        </div>
+
+
+                        <div>
+
+                            <div
+                                class="selected-name"
+                                id="selectedName"
+                            >
+                                Select a certificate
+                            </div>
+
+
+                            <div
+                                class="selected-path"
+                                id="selectedPath"
+                            >
+                                Choose a certificate from the library
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div
+                        class="analyze-status status-neutral"
+                        id="statusBadge"
+                    >
+                        WAITING FOR ANALYSIS
+                    </div>
+
+
+                </div>
+
+
+                <div class="analysis-body">
+
+
+                    <div class="section-heading">
+                        X.509 Identity
+                    </div>
+
+
+                    <div class="field-grid">
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Subject
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="subject"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Issuer
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="issuer"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Valid From
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="validFrom"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Valid Until
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="validUntil"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Serial Number
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="serial"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Subject Alternative Name
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="san"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- TRUST CHAIN -->
+
+                    <div class="section-heading">
+                        Trust Relationship
+                    </div>
+
+
+                    <div class="trust-chain">
+
+
+                        <div class="chain">
+
+
+                            <div class="chain-node">
+
+                                <div class="chain-icon">
+                                    ✓
+                                </div>
+
+                                <div class="chain-name">
+                                    ROOT CA
+                                </div>
+
+                                <div class="chain-label">
+                                    Trust Anchor
+                                </div>
+
+                            </div>
+
+
+                            <div class="chain-line"></div>
+
+
+                            <div class="chain-node">
+
+                                <div class="chain-icon">
+                                    ◈
+                                </div>
+
+                                <div class="chain-name">
+                                    CERTIFICATE
+                                </div>
+
+                                <div class="chain-label">
+                                    X.509 Identity
+                                </div>
+
+                            </div>
+
+
+                            <div class="chain-line"></div>
+
+
+                            <div class="chain-node">
+
+                                <div class="chain-icon">
+                                    ◉
+                                </div>
+
+                                <div class="chain-name">
+                                    ENDPOINT
+                                </div>
+
+                                <div class="chain-label">
+                                    Server / Client
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                    <!-- DIAGNOSTICS -->
+
+                    <div class="section-heading">
+                        Security Diagnostics
+                    </div>
+
+
+                    <div class="diagnostics">
+
+
+                        <div class="diagnostic">
+
+                            <div class="diagnostic-icon">
+                                ⏱
+                            </div>
+
+                            <div class="diagnostic-title">
+                                Certificate Validity
+                            </div>
+
+                            <div
+                                class="diagnostic-text"
+                                id="validityDiagnostic"
+                            >
+                                Awaiting certificate analysis.
+                            </div>
+
+                        </div>
+
+
+                        <div class="diagnostic">
+
+                            <div class="diagnostic-icon">
+                                ◈
+                            </div>
+
+                            <div class="diagnostic-title">
+                                Issuer Relationship
+                            </div>
+
+                            <div
+                                class="diagnostic-text"
+                                id="issuerDiagnostic"
+                            >
+                                Awaiting certificate analysis.
+                            </div>
+
+                        </div>
+
+
+                        <div class="diagnostic">
+
+                            <div class="diagnostic-icon">
+                                ◎
+                            </div>
+
+                            <div class="diagnostic-title">
+                                Hostname / SAN
+                            </div>
+
+                            <div
+                                class="diagnostic-text"
+                                id="sanDiagnostic"
+                            >
+                                Awaiting certificate analysis.
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             CRYPTOGRAPHIC PROFILE
+        ================================================== -->
+
+        <section
+            class="panel crypto-panel"
+        >
+
+
+            <div class="panel-header">
+
+
+                <div>
+
+                    <div class="panel-title">
+                        Cryptographic Profile
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Algorithms and certificate extensions
+                    </div>
+
+                </div>
+
+
+                <div class="live-badge">
+                    X.509 ANALYSIS
+                </div>
+
+
+            </div>
+
+
+            <div class="crypto-body">
+
+
+                <div class="field-grid">
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Certificate Version
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="certificateVersion"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Public Key Size
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="publicKeySize"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Signature Algorithm
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="signatureAlgorithm"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Public Key Algorithm
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="publicKeyAlgorithm"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Key Usage
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="keyUsage"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Extended Key Usage
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="extendedKeyUsage"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <div class="field-label">
+                            Basic Constraints
+                        </div>
+
+                        <div
+                            class="field-value"
+                            id="basicConstraints"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             LIVE MUTUAL TLS
+        ================================================== -->
+
+        <section class="panel mtls-panel">
+
+
+            <div class="mtls-header">
+
+
+                <div>
+
+                    <div class="panel-title">
+                        Live Mutual TLS
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Real-time client ↔ server certificate authentication
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="live-badge"
+                    id="mtlsBadge"
+                >
+                    LIVE mTLS READY
+                </div>
+
+
+            </div>
+
+
+            <!-- mTLS FLOW -->
+
+            <div class="mtls-flow">
+
+
+                <!-- CLIENT -->
+
+                <div
+                    class="endpoint"
+                    id="clientEndpoint"
+                >
+
+                    <div class="endpoint-role">
+                        Client
+                    </div>
+
+                    <div class="endpoint-name">
+                        Your PKI Client
+                    </div>
+
+                    <div class="endpoint-address">
+                        client.crt + client.key
+                    </div>
+
+
+                    <div
+                        id="clientStatus"
+                        style="
+                            margin-top:10px;
+                            font-size:10px;
+                            font-weight:700;
+                            color:#64748b;
+                        "
+                    >
+                        Certificate ready
+                    </div>
+
+                </div>
+
+
+                <!-- CONNECTION -->
+
+                <div class="connection">
+
+
+                    <div
+                        class="connection-icon"
+                        id="mtlsConnectionIcon"
+                    >
+                        ⇄
+                    </div>
+
+
+                    <div
+                        class="connection-text"
+                        id="mtlsConnectionText"
+                    >
+                        TLS / mTLS
+                    </div>
+
+
+                </div>
+
+
+                <!-- SERVER -->
+
+                <div
+                    class="endpoint"
+                    id="serverEndpoint"
+                >
+
+                    <div class="endpoint-role">
+                        Server
+                    </div>
+
+                    <div class="endpoint-name">
+                        Michelle's Server
+                    </div>
+
+                    <div class="endpoint-address">
+                        10.1.11.83:5443
+                    </div>
+
+
+                    <div
+                        id="serverStatus"
+                        style="
+                            margin-top:10px;
+                            font-size:10px;
+                            font-weight:700;
+                            color:#64748b;
+                        "
+                    >
+                        Waiting for connection
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- REAL mTLS TEST -->
+
+            <div class="mtls-test-box">
+
+
+                <div class="mtls-test-top">
+
+
+                    <div>
+
+                        <div class="mtls-test-title">
+                            Live Connection Test
+                        </div>
+
+
+                        <div
+                            class="mtls-message"
+                            id="mtlsMessage"
+                        >
+                            Click the button to test the real mTLS connection.
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        class="mtls-button"
+                        onclick="testLiveMTLS()"
+                        id="mtlsTestButton"
+                    >
+                        Test Live mTLS
+                    </button>
+
+
+                </div>
+
+
+                <!-- RESULT -->
+
+                <div
+                    class="mtls-result"
+                    id="mtlsResult"
+                >
+
+
+                    <div class="mtls-result-grid">
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                TLS Connection
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="tlsStatus"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Server Certificate
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="serverCertStatus"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                mTLS Handshake
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="handshakeStatus"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <div class="field-label">
+                                Server
+                            </div>
+
+                            <div
+                                class="field-value"
+                                id="mtlsServer"
+                            >
+                                —
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="mtls-result-message">
+
+
+                        <div class="field-label">
+                            Verification Message
+                        </div>
+
+
+                        <div
+                            class="field-value"
+                            id="verificationMessage"
+                        >
+                            —
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+
+// ============================================================
+// LOAD CERTIFICATE
+// ============================================================
+
+async function loadCertificate(name) {
+
+
+    // --------------------------------------------------------
+    // Highlight selected certificate
+    // --------------------------------------------------------
+
+    document
+        .querySelectorAll(".cert-item")
+        .forEach(item => {
+
+            item.classList.remove("selected");
+
+        });
+
+
+    const items =
+        document.querySelectorAll(".cert-item");
+
+
+    items.forEach(item => {
+
+        if (
+            item.innerText.includes(
+                name.replace("BadSSL ", "")
+            )
+        ) {
+
+            item.classList.add("selected");
+
+        }
+
+    });
+
+
+    // --------------------------------------------------------
+    // Update selected certificate
+    // --------------------------------------------------------
+
+    document
+        .getElementById("selectedName")
+        .textContent = name;
+
+
+    document
+        .getElementById("statusBadge")
+        .textContent =
+            "ANALYZING...";
+
+
+    document
+        .getElementById("statusBadge")
+        .className =
+            "analyze-status status-neutral";
+
+
+    try {
+
+
+        // ----------------------------------------------------
+        // CALL FLASK
+        // ----------------------------------------------------
+
+        const response =
+            await fetch(
+                "/api/certificate/" +
+                encodeURIComponent(name)
+            );
+
+
+        const data =
+            await response.json();
+
+
+        // ----------------------------------------------------
+        // ERROR
+        // ----------------------------------------------------
+
+        if (
+            !response.ok ||
+            !data.success
+        ) {
+
+            document
+                .getElementById("statusBadge")
+                .textContent =
+                    "ANALYSIS ERROR";
+
+
+            document
+                .getElementById("statusBadge")
+                .className =
+                    "analyze-status status-danger";
+
+
+            console.error(
+                "Certificate analysis error:",
+                data
+            );
+
+            return;
+        }
+
+
+        // ----------------------------------------------------
+        // PATH
+        // ----------------------------------------------------
+
+        document
+            .getElementById("selectedPath")
+            .textContent =
+                data.path ||
+                "Certificate";
+
+
+        // ====================================================
+        // X.509 IDENTITY
+        // ====================================================
+
+        document
+            .getElementById("subject")
+            .textContent =
+                data.subject || "—";
+
+
+        document
+            .getElementById("issuer")
+            .textContent =
+                data.issuer || "—";
+
+
+        document
+            .getElementById("validFrom")
+            .textContent =
+                data.valid_from || "—";
+
+
+        document
+            .getElementById("validUntil")
+            .textContent =
+                data.valid_until || "—";
+
+
+        document
+            .getElementById("serial")
+            .textContent =
+                data.serial || "—";
+
+
+        document
+            .getElementById("san")
+            .textContent =
+                data.san ||
+                "Not present";
+
+
+        // ====================================================
+        // CRYPTOGRAPHIC PROFILE
+        // ====================================================
+
+        document
+            .getElementById("signatureAlgorithm")
+            .textContent =
+                data.signature_algorithm || "—";
+
+
+        document
+            .getElementById("publicKeyAlgorithm")
+            .textContent =
+                data.public_key_algorithm || "—";
+
+
+        document
+            .getElementById("keyUsage")
+            .textContent =
+                data.key_usage ||
+                "Not present";
+
+
+        document
+            .getElementById("extendedKeyUsage")
+            .textContent =
+                data.extended_key_usage ||
+                "Not present";
+
+
+        document
+            .getElementById("publicKeySize")
+            .textContent =
+                data.public_key_size
+                    ? data.public_key_size + " bit"
+                    : "—";
+
+
+        document
+            .getElementById("basicConstraints")
+            .textContent =
+                data.basic_constraints ||
+                "Not present";
+
+
+        document
+            .getElementById("certificateVersion")
+            .textContent =
+                data.version ||
+                "—";
+
+
+        // ====================================================
+        // VALIDITY DIAGNOSTIC
+        // ====================================================
+
+        const validityDiagnostic =
+            document.getElementById(
+                "validityDiagnostic"
+            );
+
+
+        if (data.expired) {
+
+            validityDiagnostic.textContent =
+                "Certificate validity period has expired.";
+
+        } else {
+
+            validityDiagnostic.textContent =
+                "Certificate is currently within its validity period.";
+
+        }
+
+
+        // ====================================================
+        // ISSUER DIAGNOSTIC
+        // ====================================================
+
+        const issuerDiagnostic =
+            document.getElementById(
+                "issuerDiagnostic"
+            );
+
+
+        if (data.trusted) {
+
+            issuerDiagnostic.textContent =
+                "Certificate chain validated against the configured trust store.";
+
+        }
+
+        else if (data.self_signed) {
+
+            issuerDiagnostic.textContent =
+                "Certificate is self-signed and is not chained to the configured CA.";
+
+        }
+
+        else {
+
+            issuerDiagnostic.textContent =
+                "Certificate chain could not be validated against the configured trust store.";
+
+        }
+
+
+        // ====================================================
+        // SAN DIAGNOSTIC
+        // ====================================================
+
+        const sanDiagnostic =
+            document.getElementById(
+                "sanDiagnostic"
+            );
+
+
+        if (
+            data.san &&
+            data.san !== "Not present"
+        ) {
+
+            sanDiagnostic.textContent =
+                "Subject Alternative Name detected: " +
+                data.san;
+
+        }
+
+        else {
+
+            sanDiagnostic.textContent =
+                "No Subject Alternative Name extension was detected.";
+
+        }
+
+
+        // ====================================================
+        // FINAL STATUS
+        // ====================================================
+
+        const statusBadge =
+            document.getElementById(
+                "statusBadge"
+            );
+
+
+        if (data.expired) {
+
+            statusBadge.textContent =
+                "EXPIRED";
+
+            statusBadge.className =
+                "analyze-status status-danger";
+
+        }
+
+        else if (data.self_signed) {
+
+            statusBadge.textContent =
+                "SELF-SIGNED";
+
+            statusBadge.className =
+                "analyze-status status-danger";
+
+        }
+
+        else if (!data.trusted) {
+
+            statusBadge.textContent =
+                "UNTRUSTED";
+
+            statusBadge.className =
+                "analyze-status status-danger";
+
+        }
+
+        else {
+
+            statusBadge.textContent =
+                "CERTIFICATE VALIDATED";
+
+            statusBadge.className =
+                "analyze-status status-success";
+
+        }
+
+
+        console.log(
+            "Certificate analysis completed:",
+            data
+        );
+
+
+    }
+
+    catch (error) {
+
+
+        console.error(
+            "Certificate API error:",
+            error
+        );
+
+
+        document
+            .getElementById("statusBadge")
+            .textContent =
+                "CONNECTION ERROR";
+
+
+        document
+            .getElementById("statusBadge")
+            .className =
+                "analyze-status status-danger";
+
+    }
+
+}
+
+
+
+// ============================================================
+// LIVE mTLS TEST
+// ============================================================
+
+async function testLiveMTLS() {
+
+
+    const button =
+        document.getElementById(
+            "mtlsTestButton"
+        );
+
+
+    const message =
+        document.getElementById(
+            "mtlsMessage"
+        );
+
+
+    const resultBox =
+        document.getElementById(
+            "mtlsResult"
+        );
+
+
+    const badge =
+        document.getElementById(
+            "mtlsBadge"
+        );
+
+
+    const clientStatus =
+        document.getElementById(
+            "clientStatus"
+        );
+
+
+    const serverStatus =
+        document.getElementById(
+            "serverStatus"
+        );
+
+
+    const connectionIcon =
+        document.getElementById(
+            "mtlsConnectionIcon"
+        );
+
+
+    const connectionText =
+        document.getElementById(
+            "mtlsConnectionText"
+        );
+
+
+    // ========================================================
+    // LOADING STATE
+    // ========================================================
+
+    button.disabled = true;
+
+    button.textContent =
+        "Testing...";
+
+
+    message.textContent =
+        "Connecting to the real mTLS server...";
+
+
+    badge.textContent =
+        "TESTING...";
+
+
+    badge.style.background =
+        "#fff7ed";
+
+
+    badge.style.color =
+        "#d97706";
+
+
+    clientStatus.textContent =
+        "Certificate being presented...";
+
+
+    clientStatus.style.color =
+        "#d97706";
+
+
+    serverStatus.textContent =
+        "Waiting for verification...";
+
+
+    serverStatus.style.color =
+        "#d97706";
+
+
+    connectionIcon.style.background =
+        "#fff7ed";
+
+
+    connectionIcon.style.color =
+        "#d97706";
+
+
+    connectionText.textContent =
+        "Connecting...";
+
+
+    connectionText.style.color =
+        "#d97706";
+
+
+    try {
+
+
+        // ====================================================
+        // CALL REAL FLASK mTLS API
+        // ====================================================
+
+        const response =
+            await fetch(
+                "/api/mtls-test"
+            );
+
+
+        const data =
+            await response.json();
+
+
+        // ====================================================
+        // SHOW RESULT
+        // ====================================================
+
+        resultBox.style.display =
+            "block";
+
+
+        // ====================================================
+        // SERVER
+        // ====================================================
+
+        document
+            .getElementById("mtlsServer")
+            .textContent =
+                data.server || "—";
+
+
+        // ====================================================
+        // TLS STATUS
+        // ====================================================
+
+        const tlsStatus =
+            document.getElementById(
+                "tlsStatus"
+            );
+
+
+        tlsStatus.textContent =
+            data.tls_established
+                ? "ESTABLISHED ✓"
+                : "FAILED ✕";
+
+
+        tlsStatus.style.color =
+            data.tls_established
+                ? "#16a34a"
+                : "#dc2626";
+
+
+        // ====================================================
+        // SERVER CERTIFICATE
+        // ====================================================
+
+        const serverCertStatus =
+            document.getElementById(
+                "serverCertStatus"
+            );
+
+
+        serverCertStatus.textContent =
+            data.server_certificate_verified
+                ? "VERIFIED ✓"
+                : "NOT VERIFIED";
+
+
+        serverCertStatus.style.color =
+            data.server_certificate_verified
+                ? "#16a34a"
+                : "#dc2626";
+
+
+        // ====================================================
+        // mTLS HANDSHAKE
+        // ====================================================
+
+        const handshakeStatus =
+            document.getElementById(
+                "handshakeStatus"
+            );
+
+
+        handshakeStatus.textContent =
+            data.mTLS_handshake
+                ? "SUCCESS ✓"
+                : "FAILED ✕";
+
+
+        handshakeStatus.style.color =
+            data.mTLS_handshake
+                ? "#16a34a"
+                : "#dc2626";
+
+
+        // ====================================================
+        // MESSAGE
+        // ====================================================
+
+        document
+            .getElementById(
+                "verificationMessage"
+            )
+            .textContent =
+                data.message || "—";
+
+
+        // ====================================================
+        // SUCCESS
+        // ====================================================
+
+        if (data.success) {
+
+
+            badge.textContent =
+                "LIVE mTLS ACTIVE";
+
+
+            badge.style.background =
+                "#ecfdf3";
+
+
+            badge.style.color =
+                "#16a34a";
+
+
+            message.textContent =
+                "Live mutual TLS connection established successfully.";
+
+
+            clientStatus.textContent =
+                "Client certificate presented ✓";
+
+
+            clientStatus.style.color =
+                "#16a34a";
+
+
+            serverStatus.textContent =
+                "Server accepted connection ✓";
+
+
+            serverStatus.style.color =
+                "#16a34a";
+
+
+            connectionIcon.style.background =
+                "#ecfdf3";
+
+
+            connectionIcon.style.color =
+                "#16a34a";
+
+
+            connectionText.textContent =
+                "mTLS VERIFIED ✓";
+
+
+            connectionText.style.color =
+                "#16a34a";
+
+
+            button.textContent =
+                "mTLS Successful";
+
+
+            button.style.background =
+                "#16a34a";
+
+
+            // Update top statistic
+
+            document
+                .getElementById(
+                    "mtlsStat"
+                )
+                .textContent =
+                    "ACTIVE";
+
+
+            document
+                .getElementById(
+                    "mtlsStatCaption"
+                )
+                .textContent =
+                    "Live mTLS connection verified";
+
+
+        }
+
+
+        // ====================================================
+        // FAILURE
+        // ====================================================
+
+        else {
+
+
+            badge.textContent =
+                "mTLS FAILED";
+
+
+            badge.style.background =
+                "#fef2f2";
+
+
+            badge.style.color =
+                "#dc2626";
+
+
+            message.textContent =
+                data.message ||
+                "mTLS connection failed.";
+
+
+            clientStatus.textContent =
+                "Certificate not verified";
+
+
+            clientStatus.style.color =
+                "#dc2626";
+
+
+            serverStatus.textContent =
+                "Connection failed";
+
+
+            serverStatus.style.color =
+                "#dc2626";
+
+
+            connectionIcon.style.background =
+                "#fef2f2";
+
+
+            connectionIcon.style.color =
+                "#dc2626";
+
+
+            connectionText.textContent =
+                "mTLS FAILED";
+
+
+            connectionText.style.color =
+                "#dc2626";
+
+
+            button.textContent =
+                "Retry mTLS Test";
+
+
+            button.style.background =
+                "#dc2626";
+
+
+            document
+                .getElementById(
+                    "mtlsStat"
+                )
+                .textContent =
+                    "FAILED";
+
+
+            document
+                .getElementById(
+                    "mtlsStatCaption"
+                )
+                .textContent =
+                    "Check live server connection";
+
+        }
+
+
+        console.log(
+            "Live mTLS result:",
+            data
+        );
+
+
+    }
+
+
+    catch (error) {
+
+
+        console.error(
+            "mTLS API error:",
+            error
+        );
+
+
+        badge.textContent =
+            "CONNECTION ERROR";
+
+
+        badge.style.background =
+            "#fef2f2";
+
+
+        badge.style.color =
+            "#dc2626";
+
+
+        message.textContent =
+            "Could not contact the Flask mTLS API.";
+
+
+        resultBox.style.display =
+            "block";
+
+
+        document
+            .getElementById(
+                "verificationMessage"
+            )
+            .textContent =
+                error.toString();
+
+
+        button.textContent =
+            "Retry mTLS Test";
+
+
+        button.style.background =
+            "#dc2626";
+
+
+    }
+
+
+    // ========================================================
+    // ENABLE BUTTON
+    // ========================================================
+
+    button.disabled = false;
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
