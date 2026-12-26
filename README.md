@@ -1,10 +1,5 @@
 # PKI X.509 mTLS Security Lab
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-dashboard-000000?logo=flask&logoColor=white)
-![OpenSSL](https://img.shields.io/badge/OpenSSL-certificate%20validation-721412)
-![Security](https://img.shields.io/badge/domain-network%20security-16a34a)
-
 A practical Public Key Infrastructure laboratory that demonstrates X.509 certificate inspection, trust relationships, certificate failure cases and mutual TLS authentication.
 
 ## What this project demonstrates
@@ -18,6 +13,8 @@ A practical Public Key Infrastructure laboratory that demonstrates X.509 certifi
 - Using OpenSSL to verify certificate chains and TLS handshakes
 
 ## Architecture
+
+![PKI X.509 mutual TLS architecture](screenshots/pki-architecture.svg)
 
 ```text
                  ┌─────────────────────────┐
