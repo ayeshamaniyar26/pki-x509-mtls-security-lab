@@ -92,14 +92,6 @@ Private keys are intentionally excluded from this public repository. Generate re
 
 ## Screenshots
 
-### Certificate dashboard
-
-![PKI certificate dashboard](screenshots/dashboard.png)
-
-### Certificate analysis
-
-![Certificate analysis result](screenshots/certificate-analysis.png)
-
 ### Live mTLS verification
 
 These captures show the mTLS server running with client certificates required and the completed handshake verified by the dashboard.
