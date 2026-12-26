@@ -12,3 +12,4 @@ __pycache__/
 *.csr
 uploads/
 screenshots/*.tmp
+web-app/*.log
