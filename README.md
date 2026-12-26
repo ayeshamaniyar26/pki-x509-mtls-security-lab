@@ -100,6 +100,24 @@ Private keys are intentionally excluded from this public repository. Generate re
 
 ![Certificate analysis result](screenshots/certificate-analysis.png)
 
+### Live mTLS verification
+
+These captures show the mTLS server running with client certificates required and the completed handshake verified by the dashboard.
+
+![mTLS server started with TLS and client certificate authentication enabled](screenshots/mtls-server-started.jpeg)
+
+![Successful mutual TLS connection in the dashboard](screenshots/mtls-success-dashboard.jpeg)
+
+![mTLS result showing the established TLS connection and successful handshake](screenshots/mtls-result.jpeg)
+
+### Certificate and trust diagnostics
+
+![Certificate identity and trust relationship](screenshots/dashboard-certificate.jpeg)
+
+![Google certificate fields and trust diagnostics](screenshots/google-certificate.jpeg)
+
+![Certificate security diagnostics panel](screenshots/trust-diagnostics.jpeg)
+
 ## Security notes
 
 - Never commit private keys, passwords or production certificates.
